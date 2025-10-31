@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kageyo Smart Library</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      padding: 0;
+      margin: 0;
+    }
+
+    .navbar {
+      background-color: #2c3e50;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      padding: 14px 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1001;
+    }
+
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      padding: 14px 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .navbar a:hover {
+      background-color: #1abc9c;
+      border-radius: 4px;
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #2c3e50;
+      margin-top: 70px;
+    }
+
+    .section {
+      background: white;
+      padding: 15px;
+      margin: 20px auto;
+      max-width: 800px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    input, select, button, textarea {
+      padding: 8px;
+      margin: 5px 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .success { color: green; }
+    .error { color: red; }
+    ul { list-style: none; padding: 0; }
+
+    #aboutSection { display: none; }
+    #librarySection { padding-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <a onclick="showSection('home')">Home</a>
+    <a onclick="showSection('books')">Available Books</a>
+    <a onclick="showSection('borrowed')">Borrowed Books</a>
+    <a onclick="showSection('about')">About Us</a>
+    <a href="https://kageyotss.neocities.org/" target="_blank">School Website</a>
+  </div>
+
+  <h1>KAGEYO SMART LIBRARY STORE</h1>
+
+  <div class="section" id="loginSection">
+    <h2>👤 Student Login</h2>
+    <input type="text" id="studentName" placeholder="Enter your full name" required />
+    <input type="text" id="studentSchool" placeholder="Enter your school" required />
+    <input type="text" id="studentClass" placeholder="Enter your class" required />
+    <button onclick="loginStudent()">Login</button>
+  </div>
+
+  <div class="section" id="librarySection" style="display:none;">
+    <div id="homeSection">
+      <h2>📚 Welcome to the Library</h2>
+      <p id="welcomeMsg"></p>
+
+      <h3>📅 Today is: <span id="todayDay"></span></h3>
+      <h4>📌 Lending (Mon/Wed) | Returning (Tue/Thu)</h4>
+
+      <label>Choose a Book:</label>
+      <select id="bookSelect"></select>
+      <input type="text" id="bookCode" placeholder="Enter Book Code" />
+
+      <button onclick="borrowBook()">Borrow Book</button>
+      <button onclick="returnBook()">Return Book</button>
+
+      <p id="message"></p>
+    </div>
+
+    <div id="booksSection" style="display:none;">
+      <h3>📖 Available Books:</h3>
+      <ul id="bookList"></ul>
+    </div>
+
+    <div id="borrowedSection" style="display:none;">
+      <h3>📝 Borrowed Books:</h3>
+      <ul id="borrowedList"></ul>
+    </div>
+
+    <!-- About Us -->
+    <div id="aboutSection" class="section" style="display:none;">
+      <h2>📘 About Kageyo TSS Smart Library</h2>
+      <p><strong>🏫 School:</strong> Kageyo Technical Secondary School</p>
+      <p><strong>📍 Location:</strong> Gicumbi District, Kageyo Sector, Northern Province, Rwanda</p>
+
+      <hr>
+      <h3>🎯 Vision</h3>
+      <p>To build a smart, innovative, and responsible generation through technical education and digital learning.</p>
+
+      <h3>💡 Mission</h3>
+      <p>To provide high-quality education with the use of modern technology, empower students with practical skills, and promote a culture of reading and research.</p>
+
+      <h3>💬 Motto</h3>
+      <p><em>“Work, Professional, and Success.”</em></p>
+
+      <hr>
+      <h3>🏫 School Administration</h3>
+      <p><strong>👩‍🏫 Head Teacher:</strong> Ayinkamiye Dormitila</p>
+      <p><strong>📚 Deputy of Study:</strong> Mfashwanimana JMV</p>
+      <p><strong>🧑‍⚖️ Deputy of Discipline:</strong> Bizimana Pascal</p>
+      <p><strong>👨‍🎓 Patrons of Boys:</strong> Byiringiro Aimable, Niyomugabo Serge</p>
+      <p><strong>👩‍🎓 Matron of Girls:</strong> Ishimwe Marie Claire</p>
+
+      <hr>
+      <h3>👨‍💼 Librarian of KTSS</h3>
+      <p><strong>📘 Librarian:</strong> Mutoni Jannette</p>
+
+      <hr>
+      <h3>📞 Contact Information</h3>
+      <p><strong>☎️ Phone:</strong> +250 7884 488 552</p>
+      <p><strong>📧 Email:</strong> kageyo2017@gmail.com</p>
+      <p><strong>🌐 Website:</strong> <a href="https://kageyotss.neocities.org/" target="_blank">https://kageyotss.neocities.org/</a></p>
+
+      <hr>
+      <h3>📅 Working Days</h3>
+      <ul>
+        <li>📅 <strong>Monday & Wednesday:</strong> Borrow Books</li>
+        <li>📅 <strong>Tuesday & Thursday:</strong> Return Books</li>
+      </ul>
+
+      <p>This smart library system helps students borrow and return books easily, reduce book loss, and promote digital record keeping for better school management.</p>
+    </div>
+
+    <div>
+      <button onclick="nextStudent()">➡️ Next Student</button>
+    </div>
+  </div>
+
+  <script>
+    let currentStudent = '';
+    let studentSchool = '';
+    let studentClass = '';
+
+    let books = [
+      { title: "English Book for Students", copies: 4 },
+      { title: "Longman Mathematics", copies: 3 },
+      { title: "Physics Book", copies: 3 },
+      { title: "Chemistry Guide", copies: 2 },
+      { title: "Biology for Beginners", copies: 2 },
+      { title: "Geography", copies: 3 },
+      { title: "History", copies: 3 },
+      { title: "Kinyarwanda", copies: 2 },
+      { title: "Kiswahili", copies: 2 },
+      { title: "Entrepreneurship", copies: 3 },
+      { title: "Oxford Dictionary", copies: 2 },
+      { title: "English Dictionary", copies: 2 },
+      { title: "Kinyarwanda Dictionary", copies: 2 },
+      { title: "French Dictionary", copies: 2 },
+      { title: "French to Kinyarwanda Dictionary", copies: 2 },
+      { title: "English to Kinyarwanda Dictionary", copies: 2 },
+      { title: "English to French Dictionary", copies: 2 },
+      { title: "Career Magazine", copies: 5 },
+      { title: "Imyororokere", copies: 4 }
+    ];
+
+    let borrowRecords = [];
+
+    // ✅ KTSS-only login command
+    function loginStudent() {
+      const name = document.getElementById('studentName').value.trim();
+      const school = document.getElementById('studentSchool').value.trim();
+      const sClass = document.getElementById('studentClass').value.trim();
+
+      if (name === '' || school === '' || sClass === '') {
+        alert("Please fill in your name, school, and class.");
+        return;
+      }
+
+      if (school.toLowerCase() !== "kageyo technical secondary school" && school.toLowerCase() !== "ktss") {
+        alert("⚠️ Sorry! Only Kageyo Technical Secondary School (KTSS) students can borrow books.");
+        return;
+      }
+
+      currentStudent = name;
+      studentSchool = school;
+      studentClass = sClass;
+
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('librarySection').style.display = 'block';
+      document.getElementById('welcomeMsg').innerText = `Hello, ${name} (${school} - ${sClass})`;
+      updateDay();
+      populateBookDropdown();
+      renderBooks();
+      renderBorrowed();
+      showSection('home');
+    }
+
+    function updateDay() {
+      const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const today = new Date().getDay();
+      document.getElementById('todayDay').innerText = days[today];
+    }
+
+    function populateBookDropdown() {
+      const select = document.getElementById('bookSelect');
+      select.innerHTML = '';
+      books.forEach((book, index) => {
+        select.innerHTML += `<option value="${index}">${book.title}</option>`;
+      });
+    }
+
+    function renderBooks() {
+      const list = document.getElementById('bookList');
+      list.innerHTML = '';
+      books.forEach(book => {
+        list.innerHTML += `<li>${book.title} — Copies Left: ${book.copies}</li>`;
+      });
+    }
+
+    function renderBorrowed() {
+      const list = document.getElementById('borrowedList');
+      list.innerHTML = '';
+      const studentRecords = borrowRecords.filter(r => r.student === currentStudent);
+      if (studentRecords.length === 0) {
+        list.innerHTML = "<li>No borrowed books.</li>";
+      } else {
+        studentRecords.forEach(record => {
+          list.innerHTML += `<li>${record.book} — Code: ${record.code} — ${record.returned ? '✅ Returned' : '❌ Not Returned'}</li>`;
+        });
+      }
+    }
+
+    function getDayName() {
+      return new Date().toLocaleString('en-US', { weekday: 'long' });
+    }
+
+    function getToday() {
+      return new Date().toLocaleDateString();
+    }
+
+    function borrowBook() {
+      const day = getDayName();
+      if (!(day === "Monday" || day === "Wednesday")) {
+        showMessage("❌ Borrowing allowed only on Monday and Wednesday!", true);
+        return;
+      }
+
+      const index = document.getElementById('bookSelect').value;
+      const book = books[index];
+      const code = document.getElementById('bookCode').value.trim();
+
+      if (!code) {
+        showMessage("❌ Please enter the book code.", true);
+        return;
+      }
+
+      if (book.copies <= 0) {
+        showMessage("❌ No copies available!", true);
+        return;
+      }
+
+      const existing = borrowRecords.find(r => r.student === currentStudent && r.book === book.title && !r.returned);
+      if (existing) {
+        showMessage("❌ You already borrowed this book and haven't returned it!", true);
+        return;
+      }
+
+      book.copies--;
+      borrowRecords.push({
+        student: currentStudent,
+        school: studentSchool,
+        class: studentClass,
+        book: book.title,
+        code: code,
+        date: getToday(),
+        returned: false
+      });
+
+      showMessage(`✅ You borrowed "${book.title}" successfully!`, false);
+      renderBooks();
+      renderBorrowed();
+      document.getElementById('bookCode').value = '';
+    }
+
+    function returnBook() {
+      const day = getDayName();
+      if (!(day === "Tuesday" || day === "Thursday")) {
+        showMessage("❌ Returning allowed only on Tuesday and Thursday!", true);
+        return;
+      }
+
+      const index = document.getElementById('bookSelect').value;
+      const book = books[index];
+      const code = document.getElementById('bookCode').value.trim();
+
+      const record = borrowRecords.find(r =>
+        r.student === currentStudent &&
+        r.book === book.title &&
+        r.code === code &&
+        !r.returned
+      );
+
+      if (!record) {
+        showMessage("❌ You have no such borrowed book with this code to return.", true);
+        return;
+      }
+
+      book.copies++;
+      record.returned = true;
+      showMessage(`✅ You returned "${book.title}" successfully!`, false);
+      renderBooks();
+      renderBorrowed();
+      document.getElementById('bookCode').value = '';
+    }
+
+    function showMessage(text, isError = false) {
+      const msg = document.getElementById('message');
+      msg.innerText = text;
+      msg.className = isError ? 'error' : 'success';
+    }
+
+    function showSection(section) {
+      document.getElementById('homeSection').style.display = 'none';
+      document.getElementById('booksSection').style.display = 'none';
+      document.getElementById('borrowedSection').style.display = 'none';
+      document.getElementById('aboutSection').style.display = 'none';
+
+      if (section === 'home') document.getElementById('homeSection').style.display = 'block';
+      else if (section === 'books') document.getElementById('booksSection').style.display = 'block';
+      else if (section === 'borrowed') document.getElementById('borrowedSection').style.display = 'block';
+      else if (section === 'about') document.getElementById('aboutSection').style.display = 'block';
+    }
+
+    function nextStudent() {
+      currentStudent = '';
+      studentSchool = '';
+      studentClass = '';
+
+      document.getElementById('studentName').value = '';
+      document.getElementById('studentSchool').value = '';
+      document.getElementById('studentClass').value = '';
+
+      document.getElementById('librarySection').style.display = 'none';
+      document.getElementById('loginSection').style.display = 'block';
+      showSection('home');
+      document.getElementById('studentName').focus();
+    }
+  </script>
+</body>
+</html>
